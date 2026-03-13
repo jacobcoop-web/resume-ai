@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeAI — Land the Job</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface2: #1a1a1a;
+      --border: #2a2a2a;
+      --accent: #c8f55a;
+      --accent-dim: rgba(200, 245, 90, 0.08);
+      --text: #f0ede6;
+      --text-muted: #666;
+      --text-dim: #999;
+      --danger: #ff4444;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 48px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-mark svg { width: 20px; height: 20px; }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    .badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 10px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 80px 48px 60px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 6vw, 88px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* Stats bar */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 0 48px 64px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .stat {
+      flex: 1;
+      max-width: 200px;
+      padding: 24px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+
+    /* Main editor */
+    .editor-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px 80px;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .panel:focus-within {
+      border-color: var(--accent);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .panel-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .panel-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    textarea {
+      width: 100%;
+      height: 320px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 20px;
+      font-weight: 300;
+    }
+
+    textarea::placeholder { color: var(--text-muted); }
+
+    /* Action button */
+    .action-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    .btn-tailor {
+      background: var(--accent);
+      color: #0a0a0a;
+      border: none;
+      padding: 18px 52px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 100px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-tailor:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(200, 245, 90, 0.25);
+    }
+
+    .btn-tailor:active { transform: translateY(0); }
+
+    .btn-tailor:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(10,10,10,0.3);
+      border-top-color: #0a0a0a;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .loading .spinner { display: block; }
+    .loading .btn-icon { display: none; }
+
+    /* Output */
+    .output-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: none;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .output-panel.visible { display: block; }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .output-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .output-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .output-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .btn-copy {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(200, 245, 90, 0.2);
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-copy:hover {
+      background: rgba(200, 245, 90, 0.15);
+      border-color: rgba(200, 245, 90, 0.4);
+    }
+
+    .output-content {
+      padding: 24px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+      font-weight: 300;
+      min-height: 200px;
+    }
+
+    /* Error */
+    .error-msg {
+      background: rgba(255, 68, 68, 0.08);
+      border: 1px solid rgba(255, 68, 68, 0.2);
+      color: var(--danger);
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 24px;
+      display: none;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .error-msg.visible { display: block; }
+
+    /* How it works */
+    .how-it-works {
+      border-top: 1px solid var(--border);
+      padding: 80px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 48px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+    }
+
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-size: 17px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-text a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header { padding: 20px 24px; }
+      .hero { padding: 48px 24px 40px; }
+      .stats { margin: 0 24px 48px; }
+      .editor-container { padding: 0 24px 60px; }
+      .editor-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; gap: 32px; }
+      .how-it-works { padding: 48px 24px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M4 10h12M10 4v12" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="logo-text">Resume<span>AI</span></div>
+    </div>
+    <div class="badge">POWERED BY CLAUDE - BUILT BY JACOB COOPER</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-eyebrow">AI Resume Optimizer</div>
+    <h1>Land the job<br>you <em>actually</em> want</h1>
+    <p>Paste your resume and a job description. Our AI rewrites your bullets to match — optimized for ATS systems and human eyes alike.</p>
+  </section>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-number">3×</div>
+      <div class="stat-label">More interviews</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">~30s</div>
+      <div class="stat-label">Time to tailor</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">ATS</div>
+      <div class="stat-label">Keyword optimized</div>
+    </div>
+  </div>
+
+  <div class="editor-container">
+
+    <div class="editor-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Your Resume</span>
+          <span class="panel-hint">Plain text works best</span>
+        </div>
+        <textarea id="resume" placeholder="Paste your current resume here...
+
+Example:
+EXPERIENCE
+Software Engineer — Acme Corp (2022–2024)
+• Built internal tools used by 50+ employees
+• Reduced deployment time by 30%"></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Job Description</span>
+          <span class="panel-hint">Copy the full posting</span>
+        </div>
+        <textarea id="job_description" placeholder="Paste the job description here...
+
+Example:
+We're looking for a Software Engineer to join our platform team. You'll build scalable systems, collaborate cross-functionally, and ship features that impact millions of users..."></textarea>
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="action-row">
+      <button class="btn-tailor" id="tailorBtn" onclick="tailorResume()">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2l2.5 5.5L18 8.5l-4 4 1 5.5L10 15l-5 3 1-5.5-4-4 5.5-1z" fill="currentColor"/>
+        </svg>
+        <div class="spinner"></div>
+        <span id="btnText">Tailor My Resume</span>
+      </button>
+    </div>
+
+    <div class="output-panel" id="outputPanel">
+      <div class="output-header">
+        <div class="output-title">
+          <div class="output-dot"></div>
+          <span class="output-label">Tailored Resume</span>
+        </div>
+        <button class="btn-copy" onclick="copyOutput()">COPY ALL</button>
+      </div>
+      <div class="output-content" id="outputContent"></div>
+    </div>
+
+  </div>
+
+  <div class="how-it-works">
+    <div class="section-label">How it works</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Paste your resume</div>
+        <div class="step-desc">Drop in your current resume as plain text. No formatting needed — just the content.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Add the job description</div>
+        <div class="step-desc">Copy the full job posting. The more detail, the better Claude can match your experience to what they're looking for.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Get your tailored resume</div>
+        <div class="step-desc">Claude rewrites your bullets with the right keywords and framing — ready to copy into your resume doc.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    
+    <div class="footer-text">ResumeAI &copy; 2025</div>
+  </footer>
+
+  <script>
+    async function tailorResume() {
+      const resume = document.getElementById('resume').value.trim();
+      const jobDescription = document.getElementById('job_description').value.trim();
+      const btn = document.getElementById('tailorBtn');
+      const btnText = document.getElementById('btnText');
+      const errorMsg = document.getElementById('errorMsg');
+      const outputPanel = document.getElementById('outputPanel');
+      const outputContent = document.getElementById('outputContent');
+
+      // Clear previous state
+      errorMsg.classList.remove('visible');
+      outputPanel.classList.remove('visible');
+
+      if (!resume || !jobDescription) {
+        showError('Please fill in both your resume and the job description.');
+        return;
+      }
+
+      // Loading state
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btnText.textContent = 'Tailoring...';
+
+      try {
+        const response = await fetch('/tailor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resume, job_description: jobDescription })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          showError(data.error || 'Something went wrong. Please try again.');
+          return;
+        }
+
+        outputContent.textContent = data.tailored_resume;
+        outputPanel.classList.add('visible');
+        outputPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        showError('Network error — make sure the server is running.');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btnText.textContent = 'Tailor My Resume';
+      }
+    }
+
+    function showError(msg) {
+      const errorMsg = document.getElementById('errorMsg');
+      errorMsg.textContent = msg;
+      errorMsg.classList.add('visible');
+    }
+
+    async function copyOutput() {
+      const text = document.getElementById('outputContent').textContent;
+      await navigator.clipboard.writeText(text);
+      const btn = document.querySelector('.btn-copy');
+      btn.textContent = 'COPIED!';
+      setTimeout(() => btn.textContent = 'COPY ALL', 2000);
+    }
+
+    // Allow Ctrl+Enter to submit
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') tailorResume();
+    });
+  </script>
+
+</body>
+</html>
